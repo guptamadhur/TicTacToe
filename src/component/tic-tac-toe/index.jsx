@@ -7,6 +7,8 @@ class TicTacTao extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
+      names: { X: "", O: "" },
+      rounds: [],
       history: [
         {
           squares: Array(9).fill(null),
@@ -16,6 +18,15 @@ class TicTacTao extends React.Component {
       xIsNext: true,
     };
   }
+
+  newGame = () => {
+    this.setState(({ history, names, rounds }) => ({
+      rounds: history.length > 1 ? [...rounds, { history, names }] : rounds,
+      history: history.slice(0, 1),
+      stepNumber: 0,
+      xIsNext: true,
+    }));
+  };
 
   handleClick(i) {
     const history = this.state.history.slice(0, this.state.stepNumber + 1);
@@ -62,18 +73,39 @@ class TicTacTao extends React.Component {
       );
     });
 
+    const { names, rounds } = this.state;
+    const player = (mark) => playerLabel(names, mark);
     let status;
     if (winner) {
-      status = "Winner: " + winner;
+      status = "Winner: " + player(winner);
     } else if (this.state.stepNumber === 9) {
       status = "Draw!";
     } else {
-      status = "Next player: " + (this.state.xIsNext ? "X" : "O");
+      status = "Next player: " + player(this.state.xIsNext ? "X" : "O");
     }
 
     return (
-      <div className={`${this.props.className}`}>
+      <div className={this.props.className}>
         <h1> Tic Tac Toe </h1>
+        <div className="players">
+          {["X", "O"].map((mark) => (
+            <label key={mark}>
+              <strong>{mark}</strong>
+              <input
+                aria-label={`Player ${mark} name`}
+                placeholder="Enter name"
+                maxLength={24}
+                value={names[mark]}
+                disabled={history.length > 1}
+                onChange={(event) =>
+                  this.setState({
+                    names: { ...names, [mark]: event.target.value },
+                  })
+                }
+              />
+            </label>
+          ))}
+        </div>
         <div className="tic">
           <div className="tic-board">
             <Board
@@ -85,22 +117,44 @@ class TicTacTao extends React.Component {
             <div className="status" role="status">
               {status}
             </div>
-            <button
-              className="reset"
-              onClick={() =>
-                this.setState({
-                  history: history.slice(0, 1),
-                  stepNumber: 0,
-                  xIsNext: true,
-                })
-              }
-            >
+            <button className="reset" onClick={this.newGame}>
               New game
             </button>
             <h2>Move history</h2>
             <ol>{moves}</ol>
           </div>
         </div>
+        <section className="rounds" aria-label="Match history">
+          <h2>Match history · {rounds.length}</h2>
+          <p>New game saves this board here. Reload to clear the session.</p>
+          {rounds.map(({ names, history }, index) => {
+            const last = history.at(-1).squares;
+            const won = calculateWinner(last);
+            const outcome = won
+              ? playerLabel(names, won) + " won"
+              : last.every(Boolean)
+                ? "Draw"
+                : "Unfinished";
+            return (
+              <details key={index}>
+                <summary>
+                  Game {index + 1} · {outcome}
+                </summary>
+                {history.slice(1).map(({ squares }, step) => {
+                  const cell = squares.findIndex(
+                    (value, i) => value !== history[step].squares[i],
+                  );
+                  return (
+                    <p key={step}>
+                      {step + 1}. {playerLabel(names, squares[cell])} → row{" "}
+                      {Math.floor(cell / 3) + 1}, column {(cell % 3) + 1}
+                    </p>
+                  );
+                })}
+              </details>
+            );
+          })}
+        </section>
       </div>
     );
   }
@@ -131,3 +185,8 @@ export const calculateWinner = (squares) => {
   }
   return null;
 };
+
+function playerLabel(names, mark) {
+  const name = names[mark].trim();
+  return name ? name + " (" + mark + ")" : mark;
+}

@@ -49,10 +49,15 @@ class TicTacTao extends React.Component {
     const winner = calculateWinner(current.squares);
 
     const moves = history.map((step, move) => {
-      const desc = move ? "Go to move #" + move : "Go to game start";
+      const desc = move ? (move % 2 ? "X" : "O") + " · Move " + move : "Start";
       return (
         <li key={move} className="status-line">
-          <button onClick={() => this.jumpTo(move)}>{desc}</button>
+          <button
+            aria-current={move === this.state.stepNumber}
+            onClick={() => this.jumpTo(move)}
+          >
+            {desc}
+          </button>
         </li>
       );
     });
@@ -61,14 +66,14 @@ class TicTacTao extends React.Component {
     if (winner) {
       status = "Winner: " + winner;
     } else if (this.state.stepNumber === 9) {
-      status = "Game Draw ! Start Again ";
+      status = "Draw!";
     } else {
       status = "Next player: " + (this.state.xIsNext ? "X" : "O");
     }
 
     return (
       <div className={`${this.props.className}`}>
-        <div className="tic-header"> Tic Tac Tao </div>
+        <h1> Tic Tac Toe </h1>
         <div className="tic">
           <div className="tic-board">
             <Board
@@ -77,7 +82,22 @@ class TicTacTao extends React.Component {
             />
           </div>
           <div className="tic-info">
-            <div className="status">{status}</div>
+            <div className="status" role="status">
+              {status}
+            </div>
+            <button
+              className="reset"
+              onClick={() =>
+                this.setState({
+                  history: history.slice(0, 1),
+                  stepNumber: 0,
+                  xIsNext: true,
+                })
+              }
+            >
+              New game
+            </button>
+            <h2>Move history</h2>
             <ol>{moves}</ol>
           </div>
         </div>
@@ -92,7 +112,7 @@ TicTacTao.propTypes = {
 
 export default TicTacTao;
 
-const calculateWinner = (squares) => {
+export const calculateWinner = (squares) => {
   const lines = [
     [0, 1, 2],
     [3, 4, 5],

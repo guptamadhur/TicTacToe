@@ -3,7 +3,13 @@ import PropTypes from "prop-types";
 
 const Board = (props) => {
   const renderSquare = (i) => {
-    return <Square value={props.squares[i]} onClick={() => props.onClick(i)} />;
+    return (
+      <Square
+        index={i}
+        value={props.squares[i]}
+        onClick={() => props.onClick(i)}
+      />
+    );
   };
   const renderRow = () => {
     let cell = [],
@@ -15,7 +21,7 @@ const Board = (props) => {
           {renderSquare(i)}
           {renderSquare(i + 1)}
           {renderSquare(i + 2)}
-        </div>
+        </div>,
       );
       i = i + 3;
     }
@@ -27,7 +33,12 @@ const Board = (props) => {
 
 const Square = (props) => {
   return (
-    <button className="square" onClick={props.onClick}>
+    <button
+      className="square"
+      data-mark={props.value}
+      aria-label={`Square ${props.index + 1}: ${props.value || "empty"}`}
+      onClick={props.onClick}
+    >
       {props.value}
     </button>
   );

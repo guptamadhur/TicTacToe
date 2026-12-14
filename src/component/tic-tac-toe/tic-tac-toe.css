@@ -107,3 +107,59 @@ li button:hover {
     margin: 0;
   }
 }
+
+.players {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.players label {
+  display: flex;
+  align-items: center;
+  background: #fffdf7;
+  border: 2px solid #e8decf;
+  padding: 10px;
+  border-radius: 12px;
+  gap: 8px;
+}
+.players strong {
+  color: #bf422e;
+}
+.players label + label strong {
+  color: #057369;
+}
+.players input {
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  opacity: 1;
+}
+.main-container > div {
+  width: min(94vw, 634px);
+}
+.status,
+.rounds {
+  overflow-wrap: anywhere;
+}
+.rounds p {
+  font-size: 14px;
+  margin: 6px 0;
+  color: #515974;
+}
+.rounds details {
+  padding: 12px 0;
+  border-bottom: 1px solid #ded4c5;
+}
+.rounds summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+@media (max-width: 690px) {
+  .main-container > div {
+    width: min(78vw + 34px, 394px);
+  }
+}
